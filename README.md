@@ -1,5 +1,11 @@
 # Otobüs Firması Bilet Satış Sistemi
 
+| Ekip üyesi | Öğrenci numarası |
+| --- | --- |
+| Metehan Bayram | 2407231006 |
+| Mustafa Efe Kaya | 2407231029 |
+| Mert Özdemir | 2107231018 |
+
 ## Windows’ta kurulum
 
 1. ZIP’i kısa ve yazılabilir bir klasöre tamamen çıkarın. Örneğin C:\Otobus3. Projeyi htdocs veya www içine taşımanız gerekmez.
