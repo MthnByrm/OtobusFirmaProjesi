@@ -40,10 +40,12 @@ Bu doküman, Otobüs Bilet Satış Sistemi projesinde görev alan ekip üyelerin
 
 ---
 
-## 3. Arayüz ve Bilet İşlemleri
+## 3. Mert Özdemir
 **Rol:** Arayüz (Frontend), Kullanıcı Akışı ve Bilet İşlemleri
 
 ### Tamamlanan Çalışmalar (Aşama 1)
+*Bu çalışmalar, Mert Özdemir ekibe katılmadan önce tamamlandı.*
+
 - Yolcu ve yönetici ekran geçişlerini gösteren Sayfa Haritasının çıkarılması.
 - Sefer arama, koltuk seçimi, ödeme ve bilet sorgulama ekranları için taslakların (wireframe) hazırlanması.
 - TC Kimlik No maskeleme ve PNR sorgulama adımlarının arayüz kurgusunun yapılması.
