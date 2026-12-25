@@ -40,7 +40,7 @@ Bu doküman, Otobüs Bilet Satış Sistemi projesinde görev alan ekip üyelerin
 
 ---
 
-## 3. Osman Nuri Gönültaş
+## 3. Arayüz ve Bilet İşlemleri
 **Rol:** Arayüz (Frontend), Kullanıcı Akışı ve Bilet İşlemleri
 
 ### Tamamlanan Çalışmalar (Aşama 1)
