@@ -5,34 +5,34 @@ Bu doküman, Otobüs Bilet Satış Sistemi projesinde görev alan ekip üyelerin
 ---
 
 ## 1. Mustafa Efe Kaya
-**Rol:** Veritabanı, Çekirdek İş Kuralları ve Test
+**Rol:** Mimari, HTTP Katmanı, Veritabanı ve Çekirdek İş Kuralları
 
 ### Tamamlanan Çalışmalar (Aşama 1)
-- Sistemdeki 11 tablonun 3NF kurallarına uygun olarak tasarlanması ve ER diyagramının çizilmesi.
-- 10 dakikalık geçici koltuk kilitleme ve doğrulama akışı için Sıralama (Sequence) diyagramının oluşturulması.
+- Katmanlı mimari yapısının (`Router -> Controller -> Service -> Repository -> Model -> View`) ve klasör ağacının oluşturulması.
 - Bilet iptal ve iade kuralları için `IadePolitikasiInterface` tabanlı Strategy tasarım deseninin kurgulanması.
 - Ara duraklı seferlerde biniş ve iniş sıralarına göre etap çakışma mantığının (`a1 < b2` ve `b1 < a2`) belirlenmesi.
 
 ### Planlanan Çalışmalar (Aşama 2 ve 3)
+- Gelen HTTP isteklerini ilgili Controller sınıflarına yönlendiren `Router` yapısının ve `bootstrap.php` dosyasının kodlanması.
 - `database/schema.sql` ve örnek veri (`seed.sql`) dosyalarının hazırlanarak MySQL tablolarının oluşturulması.
-- `KoltukKilitService`, `EtapCakisma`, `KoltukPlani` ve `IadeHesaplayici` sınıflarının kodlanması (`FR-07`, `FR-08`, `FR-09`, `FR-14`).
-- Etap çakışması, yan koltuk cinsiyet kontrolü ve saat bazlı iade kesintileri (%100, %50, %0) için PHPUnit birim testlerinin yazılması.
+- `EtapCakisma`, `KoltukPlani` ve `IadeHesaplayici` sınıflarının kodlanması (`FR-08`, `FR-09`, `FR-14`).
 - Aşama 2'de JSON, Aşama 3'te PDO tabanlı `BiletRepository` ve `KoltukKilidiRepository` sınıflarının yazılması.
 - Eşzamanlı koltuk seçimlerinde çift satışı önlemek için dosya kilidi (`flock`) ve veritabanı transaction (`FOR UPDATE`) yapısının kurulması.
 
 ---
 
 ## 2. Metehan Bayram
-**Rol:** Proje Yönetimi, Mimari ve Yönetim Paneli (Backend)
+**Rol:** Proje Yönetimi, Veritabanı Tasarımı, Koltuk Kilidi ve Yönetim Paneli (Backend)
 
 ### Tamamlanan Çalışmalar (Aşama 1)
-- Katmanlı mimari yapısının (`Router -> Controller -> Service -> Repository -> Model -> View`) ve klasör ağacının oluşturulması.
+- Sistemdeki 11 tablonun 3NF kurallarına uygun olarak tasarlanması ve ER diyagramının çizilmesi.
+- 10 dakikalık geçici koltuk kilitleme ve doğrulama akışı için Sıralama (Sequence) diyagramının oluşturulması.
 - Sistemin genel UML Sınıf Diyagramının hazırlanması ve Repository tasarım deseninin kurgulanması.
 - GitHub deposunun açılması, dal (branch) kurallarının ve proje panosunun oluşturulması.
 - Yönetici ve yolcu rolleri ile sefer, otobüs ve güzergâh tablolarının ilişkilerinin tanımlanması.
 
 ### Planlanan Çalışmalar (Aşama 2 ve 3)
-- Gelen HTTP isteklerini ilgili Controller sınıflarına yönlendiren `Router` yapısının ve `bootstrap.php` dosyasının kodlanması.
+- 10 dakikalık geçici koltuk kilidini yöneten `KoltukKilitService` sınıfının kodlanması (`FR-07`).
 - `KimlikService` ile kullanıcı kayıt, giriş, çıkış ve rol bazlı yetkilendirme (`password_hash` ve session) işlemlerinin yapılması (`FR-01`).
 - Yönetici paneli üzerinden güzergâh/durak (`FR-02`), otobüs tipi 2+1 / 2+2 (`FR-03`) ve sefer (`FR-04`) ekleme-güncelleme işlemlerinin kodlanması.
 - Sefer bazlı doluluk oranı ve toplam gelir verilerini hesaplayan `RaporService` ve ilgili SQL sorgularının yazılması (`FR-15`).
@@ -40,15 +40,23 @@ Bu doküman, Otobüs Bilet Satış Sistemi projesinde görev alan ekip üyelerin
 
 ---
 
-## 3. Arayüz ve Bilet İşlemleri
-**Rol:** Arayüz (Frontend), Kullanıcı Akışı ve Bilet İşlemleri
+## 3. Mert Özdemir
+**Rol:** Arayüz (Frontend), Bilet İşlemleri, Sorgular, Test ve Kurulum
 
 ### Tamamlanan Çalışmalar (Aşama 1)
+*Bu çalışmalar, Mert Özdemir ekibe katılmadan önce tamamlandı.*
+
 - Yolcu ve yönetici ekran geçişlerini gösteren Sayfa Haritasının çıkarılması.
 - Sefer arama, koltuk seçimi, ödeme ve bilet sorgulama ekranları için taslakların (wireframe) hazırlanması.
 - TC Kimlik No maskeleme ve PNR sorgulama adımlarının arayüz kurgusunun yapılması.
 
+### Tamamlanan Çalışmalar (Aşama 3)
+- Proje testlerinin yapılması.
+- WAMP kurulumunun yapılması.
+- SQL sorguları üzerinde çalışılması.
+
 ### Planlanan Çalışmalar (Aşama 2 ve 3)
+- Etap çakışması, yan koltuk cinsiyet kontrolü ve saat bazlı iade kesintileri (%100, %50, %0) için PHPUnit birim testlerinin yazılması.
 - Sefer arama ekranının ve ara durakları kapsayan listeleme sayfasının (`SeferAramaController` / View) kodlanması (`FR-05`).
 - 2+1 ve 2+2 otobüs düzenine göre boş, dolu ve kilitli koltukları renklendirerek gösteren görsel koltuk haritasının ve 10 dakikalık geri sayım sayacının yapılması (`FR-06`).
 - Yolcu bilgisi formunun, 11 haneli TC Kimlik doğrulama sınıfının (`TcKimlikDogrulayici`) ve tek işlemde en fazla 5 koltuk sınırının kodlanması (`FR-10`).
