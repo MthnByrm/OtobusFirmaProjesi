@@ -1,6 +1,6 @@
 # OtobüsBilet • Yazılım gereksinimleri
 
-PHP Programlama, Aşama 3. Proje ekibi Metehan Bayram, Mustafa Efe Kaya, Osman Nuri Gönültaş ve Mert Özdemir.
+PHP Programlama, Aşama 3. Proje ekibi Metehan Bayram, Mustafa Efe Kaya ve Mert Özdemir.
 
 [GitHub belgesinin çevrimdışı sürümü](arsiv/srs-cevrimdisi.md) ve [özgün dosya](arsiv/srs-github-orijinal.md) ilk planı gösterir. Bu sürüm aynı bölüm sırasını izler. Güncel sınıflar, testler ve tablolar için aşağıdaki açıklamalar geçerlidir.
 

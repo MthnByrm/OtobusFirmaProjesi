@@ -1,4 +1,4 @@
-**Hazırlayanlar** 2407231006 - Metehan Bayram 2407231029 - Mustafa Efe Kaya 2407231079 - Osman Nuri Gönültaş 
+**Hazırlayanlar** 2407231006 - Metehan Bayram 2407231029 - Mustafa Efe Kaya 
 
 Tarih 13.10.2026 Ders adı PHP Programlama 
 

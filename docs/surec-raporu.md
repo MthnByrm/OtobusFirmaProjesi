@@ -13,7 +13,7 @@
 
 ## Ekip katkıları ve çapraz test
 
-Önceki proje kaydındaki üyeler Metehan Bayram, Mustafa Efe Kaya, Osman Nuri Gönültaş ve Mert Özdemir’dir. Aşama 3 için kişisel iş dağılımı, commit ve inceleme bağlantıları henüz doğrulanmadı. Kod, kurulum ve rapor hazırlığında yapay zekâ desteği kullanıldı. Bağımsız bir grubun çapraz test tutanağı sağlanmadı. Yerel teknik kontroller [test raporunda](test-raporu.md) kayıtlıdır.
+Önceki proje kaydındaki üyeler Metehan Bayram, Mustafa Efe Kaya ve Mert Özdemir’dir. Aşama 3 için kişisel iş dağılımı, commit ve inceleme bağlantıları henüz doğrulanmadı. Kod, kurulum ve rapor hazırlığında yapay zekâ desteği kullanıldı. Bağımsız bir grubun çapraz test tutanağı sağlanmadı. Yerel teknik kontroller [test raporunda](test-raporu.md) kayıtlıdır.
 
 ## Üç aşamada edinilen deneyimler
 
