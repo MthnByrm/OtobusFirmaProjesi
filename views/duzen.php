@@ -39,7 +39,7 @@
 <footer class="alt">
     <div class="cerceve alt-ic">
         <span class="footer-marka">OtobüsBilet</span>
-        <span>PHP Programlama · Aşama 2 · Demo uygulama</span>
+        <span>PHP Programlama · Aşama 3 · Demo uygulama</span>
     </div>
 </footer>
 </body>

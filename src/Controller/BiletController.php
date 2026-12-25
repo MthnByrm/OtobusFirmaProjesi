@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controller;
@@ -44,7 +45,10 @@ final class BiletController
     public function siparis(array $girdi): void
     {
         $id = Girdi::sayi($girdi['id'] ?? null);
-        Yanit::gorunum('biletler', 'Sipariş biletleri', ['biletler' => $this->biletler->siparis($id, Oturum::kimlik())]);
+        Yanit::gorunum('biletler', 'Sipariş biletleri', ['biletler' => $this->biletler->siparis(
+            $id,
+            Oturum::kimlik()
+        )]);
     }
 
     public function biletlerim(): void

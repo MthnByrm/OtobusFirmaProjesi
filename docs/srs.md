@@ -1,180 +1,167 @@
-**Hazırlayanlar** 2407231006 - Metehan Bayram 2407231029 - Mustafa Efe Kaya 2407231079 - Osman Nuri Gönültaş 
+# OtobüsBilet • Yazılım gereksinimleri
+
+PHP Programlama, Aşama 3. Proje ekibi Metehan Bayram, Mustafa Efe Kaya, Osman Nuri Gönültaş ve Mert Özdemir.
+
+[GitHub belgesinin çevrimdışı sürümü](arsiv/srs-cevrimdisi.md) ve [özgün dosya](arsiv/srs-github-orijinal.md) ilk planı gösterir. Bu sürüm aynı bölüm sırasını izler. Güncel sınıflar, testler ve tablolar için aşağıdaki açıklamalar geçerlidir.
+
+## 1. Giriş
 
-Tarih 13.10.2026 Ders adı PHP Programlama 
+### 1.1 Amaç
 
-**2** 
+Bir yolcu istediği duraklar arasında bilet alabilmeli. Aynı seferin ortak yol kesiminde başka bir yolcuya aynı koltuk satılmamalı. Yönetici satış ve iade sonuçlarını sefer bazında izleyebilmeli.
 
-# İçindekiler
+### 1.2 Kapsam
+
+Tek firmanın araçları, güzergâhları ve şehirlerarası seferleri kapsam içindedir. Ödeme simülasyonu gerçek para çekmez. Kimlik kontrolü algoritmiktir. Resmî kimlik hizmeti ve üretim ortamı kapsam dışındadır.
+
+## 2. UML ve tasarım
+
+### 2.1 Mimari ve katmanlar
+
+```mermaid
+flowchart LR
+  A[Tarayıcı] --> B[public/index.php]
+  B --> C[Router]
+  C --> D[Controller]
+  D --> E[Service]
+  E --> F[SqlIslemYoneticisi]
+  F --> G[SqlKayitDeposu]
+  G --> H[(InnoDB)]
+  D --> V[views veya JSON yanıtı]
+```
+
+bootstrap.php bağımlılıkları kurar. Çalışma verisi SQL tablolarındadır. Kurulumdaki ornek.json ilk veriyi sağlar. AJAX, JSON biçiminde yanıt alabilir. Eski JSON deposu yalnızca regresyon testlerine hizmet eder.
+
+### 2.2 Kullanım senaryoları
+
+![İlk kullanım senaryosu çizimi](arsiv/usecase.png)
+
+Güncel yetkiler aşağıdaki gibidir. İlk çizimdeki numaralar yerine bölüm 3’teki kodları kullanın.
+
+| Aktör | İşlem ve sınır |
+|---|---|
+| Ziyaretçi | Sefer arar, üye olur, PNR ve kimlik eşleşmesiyle yalnız ilgili bileti görür. |
+| Yolcu | Oturum açar, koltuk seçer, ödeme simülasyonuna geçer, biletlerini görüntüler ve koşulları sağlayan bileti iptal eder. |
+| Yönetici | Aynı giriş sayfasından rol denetimiyle panele ulaşır. Güzergâh, otobüs, sefer ve raporları yönetir. |
+
+### 2.3 Sınıf ilişkileri
+
+```mermaid
+classDiagram
+  YonetimController --> YonetimService
+  YonetimController --> RaporService
+  SatinAlmaController --> KoltukKilitService
+  SatinAlmaController --> SatinAlmaService
+  BiletController --> BiletService
+  BiletService --> IadeHesaplayici
+  SatinAlmaService --> PnrUretici
+  SatinAlmaService --> IslemYoneticisiInterface
+  YonetimService --> IslemYoneticisiInterface
+  RaporService --> IslemYoneticisiInterface
+  IslemYoneticisiInterface <|.. SqlIslemYoneticisi
+  SqlIslemYoneticisi --> SqlKayitDeposu
+  KayitDeposuInterface <|.. SqlKayitDeposu
+```
 
-- [1) GİRİŞ](#1-giriş)
-  - [1.1) Amaç](#11-amaç)
-  - [1.2) Kapsam](#12-kapsam)
-- [2) UML DİYAGRAMLARI](#2-uml-diyagramları)
-  - [2.1) Mimari / Katman Şeması](#21-mimari--katman-şeması)
-  - [2.2) Use Case Diyagramı](#22-use-case-diyagramı)
-  - [2.3) Class Diyagramı ve Detaylar](#23-class-diyagramı-ve-detaylar)
-  - [2.4) ER Diyagramı](#24-er-diyagramı)
-  - [2.5) Tasarım Desenleri](#25-tasarım-desenleri)
-  - [2.6) Sıralama Diyagramı](#26-sıralama-diyagramı)
-- [3) SPESİFİK GEREKSİNİMLER](#3-spesifik-gereksinimler)
-  - [3.1) Fonksiyonel Gereksinimler](#31-fonksiyonel-gereksinimler)
-  - [3.2) Fonksiyonel Olmayan Gereksinimler](#32-fonksiyonel-olmayan-gereksinimler)
-- [4) ARAYÜZ TASARIMLARI](#4-arayüz-tasarımları)
-  - [4.1) Arayüz Sayfa Haritası](#41-arayüz-sayfa-haritası)
-- [5) RİSK ANALİZİ VE PLANI](#5-risk-analizi-ve-planı)
-- [6) İZLENEBİLİRLİK MATRİSİ](#6-i̇zlenebilirlik-matrisi)
-- [7) GEREKSİNİM ÖNCELİKLENDİRME](#7-gereksinim-önceliklendirme)
-- [8) AHP ÖNCELİKLENDİRME](#8-ahp-önceliklendirme)
+İlk plandaki ayrı yönetim denetleyicilerini YonetimController ve YonetimService içinde topladık. Bilet ayrıntısının yolu views/bilet.php. Kimlik ve arama işlemlerini KimlikService ve SeferAramaService yürütür.
 
----
+### 2.4 ER diyagramı
 
+![Dokuz tablo ve yabancı anahtar ilişkileri](er.svg)
 
+[SQL şeması](../database/schema.sql) ilişkileri tanımlar. Bir güzergâhın çok sayıda durağı vardır. Sefer, güzergâh ve otobüsü bağlar. Bilet, siparişe, yolcuya ve sefere bağlıdır. Kilit kullanıcı ve sefere bağlanır.
 
-**3** 
+### 2.5 Tasarım desenleri
 
-## **1.1) AMAÇ** 
+Repository veri erişimini soyutlar. İşlem yöneticisi yazmaları birlikte tamamlar veya geri alır. İade politikaları kalan süreye göre değişir. Saat ve PNR kaynaklarını dışarıdan vererek tekrarlanabilir testler kurarız. [Tasarım kararları](tasarim.md).
 
-OtobüsBilet sisteminin amacı, şehirlerarası yolcu taşımacılığı yapan firmaların ve yolcuların bilet alım-satım süreçlerini dijitalleştirerek, güvenli, hızlı ve tutarlı bir platform üzerinden yönetilmesini sağlamaktır. Bu SRS (Yazılım Gereksinim Belirtimi) dokümanı, sistemin geliştirme (kodlama), test etme ve tasarım aşamalarında görev alacak tüm proje ekibine (yazılım mühendisleri, arayüz tasarımcıları, veritabanı yöneticileri) sistemin gereksinimlerini net bir şekilde belirtmek için hazırlanmıştır. 
+### 2.6 Satış sırası
 
-## **1.2) Kapsam** 
+```mermaid
+sequenceDiagram
+  participant Y as Yolcu
+  participant H as KoltukController
+  participant C as SatinAlmaController
+  participant K as KoltukKilitService
+  participant S as SatinAlmaService
+  participant D as SQL işlem yöneticisi
+  Y->>H: Koltuğu seç
+  H->>K: Etabı ve uygunluğu denetle
+  K->>D: Süreli kilidi ayrı işlemde kaydet
+  Y->>C: Yolcu bilgileri ve demo onayı
+  C->>S: Satın al
+  S->>D: İşlemi aç ve ortak satırı kilitle
+  S->>S: Sahiplik, süre ve satış kurallarını doğrula
+  alt Onay ve geçerli seçim
+    S->>D: Sipariş, yolcu ve bilet ekle, kilidi kaldır
+    D-->>S: COMMIT
+    S-->>C: Sipariş kimliği
+  else İşlem içinde hata
+    D-->>S: ROLLBACK
+    S-->>C: Uygulama hatası
+  end
+```
 
-Bu yazılım, otobüs firmalarının sefer düzenleme, araç filosu yönetme ve bilet satış işlemlerini merkezi bir web uygulaması üzerinden gerçekleştirmesini hedefler. Sistem, yolculara istedikleri güzergâh ve tarihte sefer arama, otobüs içi koltuk planını (2+1 veya 2+2) görsel olarak inceleme, yan yana farklı cinsiyetten kişilerin oturmasını engelleyen kurala uygun olarak koltuk seçme ve simüle edilmiş bir ödeme altyapısıyla bilet satın alma imkânı sunar. Yöneticiler ise sistem üzerinden yeni seferler ekleyebilir, otobüs tanımlayabilir ve sefer doluluk oranlarını raporlayabilir. Sistem; eşzamanlılık (aynı koltuğun iki kişiye satılmasını önleme) ve veri tutarlılığı konularına odaklanarak, bilet iptali ve ücret iadesi gibi süreçleri de kapsayacak şekilde tasarlanmıştır. 
+## 3. Gereksinimler
 
-## **2) UML Diyagramları** 
+### 3.1 İşlevsel gereksinimler
 
-## **2.1) Mimari / Katman Şeması** 
+| Kod | İşlev | Kabul koşulu |
+|---|---|---|
+| FR-01 | Oturum | Yolcu kayıt olur, giriş ve çıkış yapar. Yönetici aynı girişten rolüne göre panele gider.
+| FR-02 | Güzergâh | Yönetici sıralı durakları, artan dakikaları ve birikimli ücretleri yönetir.
+| FR-03 | Otobüs | Plaka, 2+1 veya 2+2 düzen ve 1–20 sıra tanımlanır.
+| FR-04 | Sefer | Çakışan araç ataması ve biletli sefer silme engellenir.
+| FR-05 | Arama | Ara duraktaki kalkış tarihi ve etap ücreti esas alınır.
+| FR-06 | Harita | Boş, dolu, seçili ve kilitli koltuklar AJAX ile güncellenir.
+| FR-07 | Kilit | Seçim en fazla 600 saniye veya kalkışa kadar geçerlidir. Tekrar süreyi uzatmaz.
+| FR-08 | Etap | Bitişik aralıklarda yeniden satış mümkündür. Kesişenler engellenir.
+| FR-09 | Komşuluk | Koridor aşılmaz. Komşu koltuk cinsiyet kuralı uygulanır.
+| FR-10 | Yolcu | Bir işlemde 1–5 yolcu ve farklı, algoritmik olarak geçerli demo TC gerekir.
+| FR-11 | Satış | Demo onayı ve geçerli kilitle benzersiz PNR üretilir. Hatalı işlem kalıcılaşmaz.
+| FR-12 | Bilet | Maske ve tarayıcıdan yazdırma sunulur.
+| FR-13 | Sorgu | PNR ve TC ile eşleşen bilete oturum izni verilir.
+| FR-14 | İade | 24 saatten fazla %100, tam 6–24 saat %50, 6 saatten az %0. Geçmiş sefer reddedilir.
+| FR-15 | Rapor | Etap doluluğu, aktif bilet, brüt, iade ve net gelir gösterilir.
+| FR-16 | Yetki | Oturum, rol, sahiplik, CSRF ve çıktı kaçışı denetlenir.
 
-<img width="947" height="364" alt="mimarivekatman_semasi" src="https://github.com/user-attachments/assets/6a6e4f2e-5343-4349-9752-77a65d4ee1d1" />
+### 3.2 İşlevsel olmayan gereksinimler
 
+| Kod | Hedef | Doğrulama ve sınır |
+|---|---|---|
+| NFR-01 | Arama ve koltuk haritası sunucuda 2 saniyeden kısa sürmeli. | Yük altında süre ölçümü yok. |
+| NFR-02 | Ortak etap ve koltuk için en fazla bir satış. | İki PDO bağlantısının yarış deneyi. |
+| NFR-03 | Parola özeti, kimlik maskeleme, rol kontrolü, CSRF, HTML kaçışı ve parametreli sorgu. | [Güvenlik listesi](guvenlik.md). |
+| NFR-04 | Kısmi ekran yenileme, Türkçe hata ve mobil uyum. | HTTP ve AJAX denemeleri var. Tüm cihazlar denenmedi. |
+| NFR-05 | Başarısız satış kalıcı kısmi kayıt bırakmamalı. | InnoDB işlemi ve yabancı anahtar ihlali deneyi. |
+| NFR-06 | Veri kaynağı değişimi servis kurallarından ayrılmalı. | Aynı arayüzlerle bellek, JSON ve SQL depoları. |
+| NFR-07 | Zaman ve PNR denemeleri tekrarlanabilmeli. | SahteSaat ve SiraliPnrKaynak. |
+| NFR-08 | PHP 8.2+, MySQL 8 veya MariaDB, modern tarayıcı ve İstanbul saati. | PHP Europe/Istanbul kullanır, SQL zamanları Unix saniyesidir. MariaDB 10.11.16 üzerinde denendi. MySQL 8 ve tüm tarayıcılar ayrıca doğrulanmadı. |
 
+## 4. Arayüz sayfa haritası
 
+![Kullanıcı akışları](arsiv/arayuz_sayfa_haritasi.png)
 
+Yolcu arama, seçim, yolcu bilgileri, ödeme ve bilet ekranlarını izler. Yönetici panelinin rapor bölümü aktif biletleri, en yoğun etap doluluğunu, brüt satışı, iadeyi ve net geliri gösterir.
 
-## **2.2) Use Case Diyagramı** 
+## 5. Risk analizi ve planı
 
-<img width="2752" height="1536" alt="usecase" src="https://github.com/user-attachments/assets/53298629-4ac6-4c33-b879-2fbd13864b86" />
+![İlk risk planı](arsiv/risk_analizi.png)
 
+Ortak etapta çift satışı önlemek için uygulama yazmalarını sabit yönetici satırında sıralar. Bu satır korunmalıdır. Bu tercih farklı seferleri bekletebilir. İki istekli deney yüksek yük ölçümü değildir. Bir kaydın yanlış silinmesini önlemek için biletli seferi silme testi yapılır. Yerel yapılandırma ve oturum dosyaları paylaşılmaz.
 
+## 6. İzlenebilirlik
 
+[Güncel gereksinim, kod ve test matrisi](izlenebilirlik.md) ve [test raporu](test-raporu.md). Örneğin FR-08 matriste FR08 olarak yazılır. Eski sınıf adlarını içeren plan matrisi arşivdedir.
 
-**4** 
+## 7. Gereksinim önceliklendirme
 
-## **2.3) Class Diyagramı  ** 
+![İlk Wiegers değerlendirmesi](arsiv/gereksinim_onceliklendirme.png)
 
-<img width="2048" height="1529" alt="class_diyagram" src="https://github.com/user-attachments/assets/48543963-6f59-410b-b1d5-6d85d8fd8f2b" />
+İlk değerlendirmede arama öne çıktı. Satış sonrasında aynı koltuğun gerçek doluluğunun korunması için etap ve eşzamanlılık denemeleri de teslim kontrolüne alındı.
 
+## 8. AHP önceliklendirme
 
+![İlk AHP değerlendirmesi](arsiv/ahp.png)
 
-## 2 **.4) ER Diyagramı** 
-
-
-
-<img width="927" height="440" alt="er_diyagrami" src="https://github.com/user-attachments/assets/ebd41233-f75b-4f6e-8579-228dc6694fb2" />
-
-
-**5** 
-
-## **2.5) Tasarım Desenleri** 
-
-
-<img width="872" height="406" alt="tasarımdesenleri" src="https://github.com/user-attachments/assets/2ca1b1b7-471c-4272-a57e-291f46cc86f0" />
-
-
-## **2.6) Sıralama Diyagramı** 
-
-
-
-<img width="2752" height="1536" alt="siralama_diyagram" src="https://github.com/user-attachments/assets/c410a791-92a5-4251-85cd-fa2d6112d69d" />
-
-
-**3) SPESİFİK GEREKSİNİMLER** 
-
-## **3.1) Fonksiyonel Gereksinimler** 
-
-- **FR-01:** Sistem, yolcu ve yönetici rollerini barındıracak şekilde kullanıcı kayıt, giriş ve çıkış işlemlerini desteklemelidir; bu süreçler KimlikController ve KimlikService bileşenleri tarafından yönetilecektir. 
-
-- **FR-02:** Sistem, ara durakları da içerecek şekilde detaylı güzergâh ve durak yönetimine imkan tanımalıdır; bu işlemler YonetimGuzergahController ve GuzergahService ile sağlanacaktır. 
-
-- **FR-03:** Otobüslerin 2+1 ve 2+2 koltuk planları gibi tasarımlarına göre sisteme eklenip yönetilmesi işlemleri YonetimOtobusController ve OtobusService üzerinden gerçekleştirilecektir. 
-
-**6** 
-
-- **FR-04:** Sistem üzerinde seferlerin oluşturulması ve düzenlenmesi YonetimSeferController ve SeferService kullanılarak yapılacaktır. 
-
-- **FR-05:** Kullanıcılar nereden, nereye ve tarih parametrelerini girerek ara duraklar dâhil olmak üzere sefer araması yapabilmelidir; arama işlemleri SeferAramaController ve SeferAramaService tarafından işlenecektir. 
-
-- **FR-06:** Kullanıcılara koltukların boş, dolu, kilitli veya seçili durumlarını anlık olarak güncelleyen görsel bir koltuk haritası sunulmalı ve bu yapı KoltukController ile KoltukHaritasiService tarafından kontrol edilmelidir. 
-
-- **FR-07:** Kullanıcı bir koltuk seçtiğinde çakışmaları önlemek adına 10 dakikalık geçici bir kilit uygulanmalı, süre dolduğunda kilit otomatik kalkmalıdır; bu mekanizma KoltukController ve KoltukKilitService ile yönetilecektir. 
-
-- **FR-08:** Koltuk doluluk durumları durağa göre (etap bazlı) hesaplanmalı ve KoltukKilitService ile EtapCakisma bileşenleri sayesinde yönetilmelidir. 
-
-- **FR-09:** Sistem, yan yana olan koltuklarda karşı cinsiyetten kişilerin oturmasını engelleyen kuralı KoltukKilitService ve KoltukPlani üzerinden denetlemelidir. 
-
-- **FR-10:** Satın alma aşamasında yolcu bilgileri alınmalı, TC kimlik doğrulaması yapılmalı ve işlem başına en fazla 5 koltuk sınırı konulmalıdır; bu aşama SatinAlmaController, SatinAlmaService ve TcKimlikDogrulayici tarafından yürütülecektir. 
-
-- **FR-11:** Sistem, simüle edilmiş bir ödeme süreci sonrasında PNR koduna sahip bilet üretimini SatinAlmaService, OdemeService ve PnrUretici kullanarak tamamlamalıdır. 
-
-- **FR-12:** Kullanıcılara yazdırılabilir formatta bilet sunulabilmesi için BiletController ve views/biletler/show.php kullanılacaktır. 
-
-- **FR-13:** Kullanıcıların sahip oldukları PNR kodunu kullanarak bilet sorgulaması yapabilmesi BiletController ve BiletService ile sağlanacaktır. 
-
-- **FR-14:** Bilet iptal işlemleri ve zamana/orana göre iade tutarının hesaplanması BiletService ve IadeHesaplayici tarafından gerçekleştirilecektir. 
-
-- **FR-15:** Yöneticiler için seferlerin doluluk oranlarını ve gelir durumlarını gösteren raporlar YonetimRaporController ve RaporService ile oluşturulacaktır. 
-
-- **FR-16:** Sistem güvenliğini sağlamak amacıyla CSRF koruması, çıktı kaçışlama, rol tabanlı yetkilendirme ve sunucu tarafı doğrulamaları Router ve tüm Controller'lar seviyesinde uygulanacaktır. 
-
-## **3.2) Fonksiyonel olmayan Gereksinimler** 
-
-- **NFR-01 Performans:** Sistemdeki sefer arama ve koltuk haritası görüntüleme işlemleri, sunucu tarafında maksimum 2 saniyenin altında yanıtlanmalıdır. 
-
-- **NFR-02 Doğruluk:** Veri tutarlılığını sağlamak amacıyla; aynı koltuk, aynı etapta (durak aralığında) kesinlikle iki farklı kişiye satılamaz. 
-
-- **NFR-03 Güvenlik:** Sistem güvenliği; kullanıcı şifrelerinin password_hash ile şifrelenmesi, form işlemlerinde CSRF belirteci (token) kullanılması, XSS saldırılarına karşı çıktı kaçışlama (escaping) yapılması, SQL enjeksiyonlarına karşı hazırlanmış sorgu (prepared statements) kullanılması, sayfalarda rol yetkisi denetimi yapılması ve arayüzde TC kimlik numaralarının maskelenmesi yöntemleriyle sağlanmalıdır. 
-
-- **NFR-04 Kullanılabilirlik:** Kullanıcı deneyimini artırmak için koltuk haritası sayfa yenilenmeden (asenkron olarak) güncellenmeli, kullanıcılara sistem tarafından anlaşılır Türkçe hata mesajları gösterilmeli ve tüm arayüz mobil cihazlarla tam uyumlu (responsive) olmalıdır. 
-
-- **NFR-05 Güvenilirlik:** Bilet satın alma işlemleri veritabanı seviyesinde "ya hep ya hiç" (transaction) prensibiyle çalışmalı; herhangi bir hata anında işlemler geri alınarak (rollback) sistemde yarım veya tutarsız kayıt kalması engellenmelidir. 
-
-**7** 
-
-   - **NFR-06 Bakım:** Proje, belirlenen katmanlı mimari standartlarına sıkı sıkıya bağlı kalılarak geliştirilmeli; gelecekte yapılabilecek olası bir veritabanı veya ORM değişimi yalnızca Repository katmanını etkilemelidir. 
-
-   - **NFR-07 Test Edilebilirlik:** Sistemin çekirdek servisleri (özellikle kilit ve biletleme işlemleri) dışa bağımlılıkları izole edilerek birim testli (unit test) olarak geliştirilmeli; zamana bağlı iş kurallarının testi, sisteme sahte saat (mock clock) enjekte edilerek güvenilir şekilde yapılabilmelidir. 
-
-   - **NFR-08 Uyumluluk:** Geliştirilen uygulama PHP 8.2 ve üzeri sürümlerde, MySQL 8 veritabanı altyapısıyla ve tüm güncel web tarayıcılarında sorunsuz çalışmalı; sunucu ve veritabanı zaman dilimi standart olarak Europe/Istanbul saatine ayarlanmalıdır. 
-
-- **4) Arayüz Tasarımları** 
-
-## **4.1) Arayüz Sayfa Haritası** 
-
-
-<img width="902" height="398" alt="arayuz_sayfa_haritasi" src="https://github.com/user-attachments/assets/1c44e658-072d-4367-804d-2a5159357dd4" />
-
-## **5) Risk Analizi ve Planı** 
-
-
-
-<img width="878" height="395" alt="risk_analizi" src="https://github.com/user-attachments/assets/8363f9eb-2646-4b44-aa5d-774a6eeeed48" />
-
-
-
-## **8** 
-## **6) İzlenebilirlik Matrisi ** 
-<img width="2752" height="1536" alt="izlenebilirlik_matirisi" src="https://github.com/user-attachments/assets/18f610e9-6ef0-454c-b810-9d99b8db9b0d" />
-
-
-## **7) Gereksinim Önceliklendirme** 
-
-
-
-<img width="2752" height="1536" alt="gereksinim_onceliklendirme" src="https://github.com/user-attachments/assets/98312eea-9134-40b1-9aca-d5ee4f8cf92a" />
-
-## **8)AHP Önceliklendirme** 
-
-
-<img width="2752" height="1536" alt="ahp" src="https://github.com/user-attachments/assets/98160269-80f2-405e-946f-ab9b642de18a" />
-
-**9** 
-
+İlk AHP çalışması kullanıcı değeri, geliştirme kolaylığı, güvenlik ve maliyet ölçütleriyle satış ve bilet üretimini öne çıkardı. Görseldeki öncelikler planlama dönemine aittir. Güncel test sonuçları [kontrol kaydında](sonuclar.txt) yer alır.

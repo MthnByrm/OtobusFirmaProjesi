@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controller;
@@ -52,7 +53,8 @@ final class KimlikController
         $sefer = Girdi::metin($girdi['sefer'] ?? null);
         $binis = Girdi::metin($girdi['binis'] ?? null);
         $inis = Girdi::metin($girdi['inis'] ?? null);
-        return preg_match("/^[0-9]+$/D", $sefer) && preg_match("/^[0-9]+$/D", $binis) && preg_match("/^[0-9]+$/D", $inis)
+        return preg_match("/^[0-9]+$/D", $sefer) && preg_match("/^[0-9]+$/D", $binis)
+            && preg_match("/^[0-9]+$/D", $inis)
             ? compact('sefer', 'binis', 'inis') : [];
     }
 

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Service;
@@ -31,7 +32,10 @@ final class SeferAramaService
                     $gun = $sefer['kalkis'];
                 }
             }
-            return ['sehirler' => $sehirler, 'bugun' => date('Y-m-d', $simdi), 'tarih' => date('Y-m-d', $gun ?? $simdi)];
+            return ['sehirler' => $sehirler, 'bugun' => date('Y-m-d', $simdi), 'tarih' => date(
+                'Y-m-d',
+                $gun ?? $simdi
+            )];
         });
     }
 

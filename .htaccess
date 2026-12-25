@@ -1,0 +1,2 @@
+# Apache: proje kökü HTTP üzerinden açılırsa kaynak dosyalarını koru.
+Require all denied

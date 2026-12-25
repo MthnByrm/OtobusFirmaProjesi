@@ -1,0 +1,12 @@
+WAMP ile hızlı başlangıç
+
+1. ZIP’i çıkarın. Wampserver üzerinden kullanacağınız MySQL veya MariaDB hizmetini açın. phpMyAdmin için Apache de çalışmalı.
+2. Port 3306, kullanıcı root ve parola boşsa hazır ayarları kullanın. Port 3307 ise config/database.example.php dosyasını config/database.php olarak kopyalayın. Kopyada 'port' => 3307, yazın. Parolayı sunucuda değiştirmeyin.
+3. kurulum.bat ardından baslat.bat çalıştırın. http://127.0.0.1:8030/ adresini açın.
+4. Sürümlü PHP klasörleri otomatik taranır. Seçilen PHP ekrana yazılır. Otomatik seçim olmazsa proje klasöründe cmd açın. Aşağıdaki yolu bilgisayarınızdaki php.exe dosyasına uyarlayın.
+
+set "OTOBUS_PHP=C:\wamp64\bin\php\php8.3.14\php.exe"
+kurulum.bat
+baslat.bat
+
+5. PHP 8.2 veya üzeri ve pdo_mysql gerekir. Eklentiler, hesaplar ve port sorunları için README.md dosyasına bakın. Her iki ortamı destekleyen betikler Windows üzerinde XAMPP PHP ve benzetilmiş WAMP klasör düzeninde kontrol edildi. Gerçek Wampserver kurulumu ayrıca denenmedi.

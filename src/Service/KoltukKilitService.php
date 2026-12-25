@@ -1,8 +1,10 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Model\BiletDurumu;
 use App\Repository\IslemYoneticisiInterface;
 use App\Repository\KayitDeposuInterface;
 use App\Support\SaatInterface;
@@ -12,14 +14,19 @@ final class KoltukKilitService
 {
     public const EN_COK = 5;
     public const SURE = 600;
-
     public function __construct(private IslemYoneticisiInterface $islemler, private SaatInterface $saat)
     {
     }
 
     public function durum(int $kullanici, int $sefer, int $binis, int $inis): array
     {
-        return $this->islemler->calistir(function (KayitDeposuInterface $depo) use ($kullanici, $sefer, $binis, $inis): array {
+        return $this->islemler->calistir(function (KayitDeposuInterface $depo) use (
+            $kullanici,
+            $sefer,
+            $binis,
+            $inis
+): array {
+
             $simdi = $this->saat->simdi();
             $etap = SeferAramaService::etap($depo, $sefer, $binis, $inis);
             $harita = [];
@@ -28,7 +35,8 @@ final class KoltukKilitService
                 $durum = isset($kayit['bitis']) ? 'kilitli' : 'dolu';
                 if ($durum === 'kilitli' && self::kendiKilidi($kayit, $kullanici, $etap)) {
                     $durum = 'secili';
-                    $secimler[] = ['koltuk' => $kayit['koltuk'], 'cinsiyet' => $kayit['cinsiyet'], 'bitis' => $kayit['bitis']];
+                    $secimler[] = ['koltuk' => $kayit['koltuk'], 'cinsiyet' => $kayit['cinsiyet'],
+                        'bitis' => $kayit['bitis']];
                 }
                 $harita[$kayit['koltuk']] = $durum;
             }
@@ -40,12 +48,19 @@ final class KoltukKilitService
     public function kilitle(int $kullanici, int $sefer, int $binis, int $inis, int $koltuk, string $cinsiyet): void
     {
         $this->islemler->calistir(function (KayitDeposuInterface $depo) use (
-            $kullanici, $sefer, $binis, $inis, $koltuk, $cinsiyet
-        ): void {
+            $kullanici,
+            $sefer,
+            $binis,
+            $inis,
+            $koltuk,
+            $cinsiyet
+): void {
             $simdi = $this->saat->simdi();
             $etap = SeferAramaService::etap($depo, $sefer, $binis, $inis);
-            if ($etap['kalkis'] <= $simdi || $koltuk < 1 || $koltuk > $etap['kapasite']
-                || !in_array($cinsiyet, ['K', 'E'], true)) {
+            if (
+                $etap['kalkis'] <= $simdi || $koltuk < 1 || $koltuk > $etap['kapasite']
+                || !in_array($cinsiyet, ['K', 'E'], true)
+            ) {
                 throw new UygulamaHatasi('Koltuk, yolcu cinsiyeti veya kalkış zamanı geçersiz.');
             }
             $aktifler = self::aktifler($depo, $etap, $simdi);
@@ -55,14 +70,15 @@ final class KoltukKilitService
                 if (self::kendiKilidi($kayit, $kullanici, $etap)) {
                     $secimSayisi++;
                     if ($kayit['koltuk'] === $koltuk && $kayit['cinsiyet'] === $cinsiyet) {
-                        return;
+                            return;
                     }
                 }
                 if ($kayit['koltuk'] === $koltuk) {
                     throw new UygulamaHatasi('Bu koltuk seçilen durak aralığında dolu veya kilitli.', 409);
                 }
                 if ($kayit['koltuk'] === $komsu && $kayit['cinsiyet'] !== $cinsiyet) {
-                    throw new UygulamaHatasi('Yan yana iki koltukta aynı etap için farklı cinsiyetten yolcu seçilemez.', 409);
+                    throw new UygulamaHatasi('Yan yana iki koltukta aynı etap için farklı '
+                        . 'cinsiyetten yolcu seçilemez.', 409);
                 }
             }
             if ($secimSayisi >= self::EN_COK) {
@@ -70,14 +86,22 @@ final class KoltukKilitService
             }
             $depo->ekle('kilitler', [
                 'sefer_id' => $sefer, 'kullanici_id' => $kullanici, 'koltuk' => $koltuk,
-                'binis' => $binis, 'inis' => $inis, 'cinsiyet' => $cinsiyet, 'bitis' => min($simdi + self::SURE, $etap['kalkis']),
+                'binis' => $binis, 'inis' => $inis, 'cinsiyet' => $cinsiyet,
+                    'bitis' => min($simdi + self::SURE, $etap['kalkis']),
             ]);
         });
     }
 
     public function birak(int $kullanici, int $sefer, int $binis, int $inis, int $koltuk): void
     {
-        $this->islemler->calistir(function (KayitDeposuInterface $depo) use ($kullanici, $sefer, $binis, $inis, $koltuk): void {
+        $this->islemler->calistir(function (KayitDeposuInterface $depo) use (
+            $kullanici,
+            $sefer,
+            $binis,
+            $inis,
+            $koltuk
+): void {
+
             $etap = SeferAramaService::etap($depo, $sefer, $binis, $inis);
             foreach (self::aktifler($depo, $etap, $this->saat->simdi()) as $kayit) {
                 if ($kayit['koltuk'] === $koltuk && self::kendiKilidi($kayit, $kullanici, $etap)) {
@@ -102,7 +126,10 @@ final class KoltukKilitService
             }
         }
         foreach ($depo->tumu('biletler') as $bilet) {
-            if ($bilet['sefer_id'] === $etap['sefer_id'] && $bilet['durum'] === 'aktif' && self::kesisiyor($bilet, $etap)) {
+            if (
+                $bilet['sefer_id'] === $etap['sefer_id'] && $bilet['durum'] === BiletDurumu::Aktif->value
+                && self::kesisiyor($bilet, $etap)
+            ) {
                 $aktifler[] = $bilet;
             }
         }

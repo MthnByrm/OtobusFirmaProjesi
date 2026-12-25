@@ -1,8 +1,10 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Model\BiletDurumu;
 use App\Repository\IslemYoneticisiInterface;
 use App\Repository\KayitDeposuInterface;
 use App\Service\Iade\IadeHesaplayici;
@@ -25,6 +27,7 @@ final class BiletService
             throw new UygulamaHatasi('PNR ve geçerli demo kimlik numarası girin.');
         }
         return $this->islemler->oku(function (KayitDeposuInterface $depo) use ($pnr, $tc): int {
+
             foreach ($depo->tumu('biletler') as $bilet) {
                 if ($bilet['pnr'] === $pnr) {
                     $yolcu = $depo->bul('yolcular', $bilet['yolcu_id']);
@@ -47,6 +50,7 @@ final class BiletService
     public function siparis(int $id, int $kullanici): array
     {
         return $this->islemler->oku(function (KayitDeposuInterface $depo) use ($id, $kullanici): array {
+
             $siparis = $depo->bul('siparisler', $id);
             if ($siparis === null || $siparis['kullanici_id'] !== $kullanici) {
                 throw new UygulamaHatasi('Sipariş bulunamadı.', 404);
@@ -58,6 +62,7 @@ final class BiletService
     public function biletlerim(int $kullanici): array
     {
         return $this->islemler->oku(function (KayitDeposuInterface $depo) use ($kullanici): array {
+
             $idListesi = [];
             foreach ($depo->tumu('siparisler') as $siparis) {
                 if ($siparis['kullanici_id'] === $kullanici) {
@@ -71,13 +76,14 @@ final class BiletService
     public function iptalEt(int $id, int $kullanici, bool $sorgulandi): void
     {
         $this->islemler->calistir(function (KayitDeposuInterface $depo) use ($id, $kullanici, $sorgulandi): void {
+
             $bilet = $this->yetkiliBilet($depo, $id, $kullanici, $sorgulandi);
-            if ($bilet['durum'] !== 'aktif') {
+            if ($bilet['durum'] !== BiletDurumu::Aktif->value) {
                 return;
             }
             $etap = SeferAramaService::etap($depo, $bilet['sefer_id'], $bilet['binis'], $bilet['inis']);
             $iade = $this->iadeler->hesapla($bilet['ucret'], $etap['kalkis'] - $this->saat->simdi());
-            $depo->guncelle('biletler', $id, ['durum' => 'iptal', 'iade' => $iade['tutar']]);
+            $depo->guncelle('biletler', $id, ['durum' => BiletDurumu::Iptal->value, 'iade' => $iade['tutar']]);
         });
     }
 
@@ -111,7 +117,7 @@ final class BiletService
         $kalan = $etap['kalkis'] - $this->saat->simdi();
         return $bilet + [
             'etap' => $etap, 'yolcu' => $yolcu['ad'], 'maskeli_tc' => '*********' . $yolcu['tc_son'],
-            'iade_teklifi' => $bilet['durum'] === 'aktif' && $kalan >= 0
+            'iade_teklifi' => $bilet['durum'] === BiletDurumu::Aktif->value && $kalan >= 0
                 ? $this->iadeler->hesapla($bilet['ucret'], $kalan) : null,
         ];
     }

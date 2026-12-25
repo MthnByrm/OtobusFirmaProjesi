@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controller;
@@ -15,7 +16,8 @@ final class SeferAramaController
 
     public function form(): void
     {
-        Yanit::gorunum('arama', 'Sefer ara', $this->seferler->form() + ['sonuclar' => null, 'nereden' => '', 'nereye' => '']);
+        Yanit::gorunum('arama', 'Sefer ara', $this->seferler->form() + ['sonuclar' => null, 'nereden' => '',
+            'nereye' => '']);
     }
 
     public function ara(array $girdi): void
@@ -25,6 +27,11 @@ final class SeferAramaController
         $gun = Girdi::tarih($girdi['tarih'] ?? null);
         $tarih = $gun->format('Y-m-d');
         $sonuclar = $this->seferler->ara($nereden, $nereye, $gun);
-        Yanit::gorunum('arama', 'Sefer sonuçları', compact('sonuclar', 'nereden', 'nereye', 'tarih') + $this->seferler->form());
+        Yanit::gorunum('arama', 'Sefer sonuçları', compact(
+            'sonuclar',
+            'nereden',
+            'nereye',
+            'tarih'
+        ) + $this->seferler->form());
     }
 }

@@ -7,8 +7,8 @@
         <?php foreach ($donus as $ad => $deger): ?>
             <input type="hidden" name="<?= e($ad) ?>" value="<?= e($deger) ?>">
         <?php endforeach ?>
-        <?php if ($kayit): ?><label>Ad soyad<input name="ad" autocomplete="name" maxlength="100" minlength="3" required></label><?php endif ?>
-        <label>E-posta<input type="email" name="eposta" autocomplete="email" maxlength="160" required></label>
+        <?php if ($kayit): ?><label>Ad soyad<input name="ad" value="<?= e($eski['ad'] ?? '') ?>" autocomplete="name" maxlength="100" minlength="3" required></label><?php endif ?>
+        <label>E-posta<input type="email" name="eposta" value="<?= e($eski['eposta'] ?? '') ?>" autocomplete="email" maxlength="160" required></label>
         <label>Parola<input type="password" name="parola" autocomplete="<?= $kayit ? 'new-password' : 'current-password' ?>" maxlength="72" <?= $kayit ? 'minlength="8"' : '' ?> required></label>
         <button class="dugme"><?= $kayit ? 'Hesap oluştur' : 'Giriş yap' ?></button>
     </form>

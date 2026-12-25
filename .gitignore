@@ -1,5 +1,11 @@
+/vendor/
 /storage/veri.json
 /storage/veri.lock
 /storage/oturumlar/
 /storage/yaz-*
 /.phpunit.cache/
+/.phpstan-cache/
+/.env
+/.env.*
+
+/config/database.php

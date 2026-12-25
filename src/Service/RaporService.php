@@ -1,8 +1,10 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Model\BiletDurumu;
 use App\Repository\IslemYoneticisiInterface;
 use App\Repository\KayitDeposuInterface;
 
@@ -15,6 +17,7 @@ final class RaporService
     public function rapor(): array
     {
         return $this->islemler->oku(function (KayitDeposuInterface $depo): array {
+
             $biletler = [];
             foreach ($depo->tumu('biletler') as $bilet) {
                 $biletler[$bilet['sefer_id']][] = $bilet;
@@ -30,8 +33,8 @@ final class RaporService
                 foreach ($biletler[$sefer['id']] ?? [] as $bilet) {
                     $brut += $bilet['ucret'];
                     $iade += $bilet['iade'];
-                    if ($bilet['durum'] === 'aktif') {
-                        $biletSayisi++;
+                    if ($bilet['durum'] === BiletDurumu::Aktif->value) {
+                            $biletSayisi++;
                         for ($i = $bilet['binis']; $i < $bilet['inis']; $i++) {
                             $sayac[$i]++;
                         }

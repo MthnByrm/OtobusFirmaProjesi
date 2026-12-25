@@ -1,5 +1,13 @@
 'use strict';
 
+// Küçük ekranda tablo satırlarını etiketli kartlar olarak göster.
+document.querySelectorAll('table').forEach(tablo => {
+    const basliklar = [...tablo.querySelectorAll('thead th')].map(baslik => baslik.textContent);
+    tablo.querySelectorAll('tbody tr').forEach(satir => {
+        [...satir.cells].forEach((hucre, sira) => { hucre.dataset.label = basliklar[sira] || ''; });
+    });
+});
+
 const degistir = document.querySelector('[data-degistir]');
 degistir?.addEventListener('click', () => {
     const nereden = degistir.form.elements.nereden;
@@ -77,12 +85,24 @@ if (harita) {
         secimSuruyor = Boolean(ayarlar);
         try {
             const yanit = await fetch(yol, { ...ayarlar, signal: denetleyici.signal });
-            const veri = await yanit.json();
-            if (!yanit.ok) throw new Error(veri.hata || 'Koltuk bilgisi alınamadı.');
+            let veri;
+            try {
+                veri = await yanit.json();
+            } catch (sorun) {
+                if (sorun.name === 'AbortError') throw sorun;
+                throw new Error('Sunucudan beklenen yanıt alınamadı. Lütfen tekrar deneyin.');
+            }
+            if (!yanit.ok) {
+                throw new Error(typeof veri?.hata === 'string' ? veri.hata : 'Koltuk bilgisi alınamadı.');
+            }
             goster(veri);
             if (hata && ayarlar) hata.textContent = '';
         } catch (sorun) {
-            if (hata && sorun.name !== 'AbortError') hata.textContent = sorun.message;
+            if (hata && sorun.name !== 'AbortError') {
+                hata.textContent = sorun instanceof TypeError
+                    ? 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.'
+                    : sorun.message;
+            }
         } finally {
             if (etkinIstek === denetleyici) {
                 etkinIstek = undefined;

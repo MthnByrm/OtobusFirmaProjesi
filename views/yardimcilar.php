@@ -4,9 +4,9 @@ declare(strict_types=1);
 use App\Support\Oturum;
 use App\Support\Yanit;
 
-function e(string|int $deger): string
+function e(mixed $deger): string
 {
-    return htmlspecialchars((string) $deger, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    return htmlspecialchars(is_scalar($deger) ? (string) $deger : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 function url(string $sayfa, array $parametreler = []): string

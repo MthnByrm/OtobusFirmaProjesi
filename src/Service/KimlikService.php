@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Service;
@@ -16,8 +17,10 @@ final class KimlikService
     public function kayit(string $ad, string $eposta, string $parola): void
     {
         $eposta = strtolower($eposta);
-        if (strlen($ad) < 3 || strlen($ad) > 100 || !filter_var($eposta, FILTER_VALIDATE_EMAIL)
-            || strlen($eposta) > 160 || strlen($parola) < 8 || strlen($parola) > 72 || str_contains($parola, "\0")) {
+        if (
+            strlen($ad) < 3 || strlen($ad) > 100 || !filter_var($eposta, FILTER_VALIDATE_EMAIL)
+            || strlen($eposta) > 160 || strlen($parola) < 8 || strlen($parola) > 72 || str_contains($parola, "\0")
+        ) {
             throw new UygulamaHatasi('Ad soyad, geçerli e-posta ve 8–72 baytlık bir parola girin.');
         }
         $ozet = password_hash($parola, PASSWORD_DEFAULT);
@@ -37,7 +40,12 @@ final class KimlikService
         $eposta = strtolower($eposta);
         $kullanicilar = $this->islemler->oku(fn (KayitDeposuInterface $depo): array => $depo->tumu('kullanicilar'));
         foreach ($kullanicilar as $kullanici) {
-            if ($kullanici['eposta'] === $eposta && strlen($parola) <= 72 && password_verify($parola, $kullanici['parola'])) {
+            if (
+                $kullanici['eposta'] === $eposta && strlen($parola) <= 72 && password_verify(
+                    $parola,
+                    $kullanici['parola']
+                )
+            ) {
                 return ['id' => $kullanici['id'], 'ad' => $kullanici['ad'], 'rol' => $kullanici['rol']];
             }
         }
