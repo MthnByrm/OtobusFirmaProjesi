@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controller;
@@ -23,7 +24,11 @@ final class KoltukController
 
     public function durum(array $girdi): void
     {
-        $durum = $this->koltuklar->durum(Oturum::kimlik(), ...EtapIstegi::oku($girdi));
+        $kullanici = Oturum::kimlik();
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        $durum = $this->koltuklar->durum($kullanici, ...EtapIstegi::oku($girdi));
         Yanit::json($durum);
     }
 

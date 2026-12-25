@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit bootstrap="autoload.php" colors="true" cacheDirectory=".phpunit.cache">
+<phpunit colors="true" cacheDirectory=".phpunit.cache">
+    <php><ini name="date.timezone" value="Europe/Istanbul"/></php>
     <testsuites>
-        <testsuite name="OtobüsBilet Aşama 2">
+        <testsuite name="OtobüsBilet Aşama 3">
             <directory>tests</directory>
         </testsuite>
     </testsuites>

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Support;
@@ -10,6 +11,7 @@ final class Yanit
         $dosya = dirname(__DIR__, 2) . '/views/' . $sayfa . '.php';
         $kullanici = Oturum::kullanici();
         $mesaj = Oturum::mesajiAl();
+        $eski = $GLOBALS['eski_form'] ?? [];
         extract($veri, EXTR_SKIP);
         require dirname(__DIR__, 2) . '/views/duzen.php';
     }

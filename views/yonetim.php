@@ -30,7 +30,12 @@
         </div>
     </section>
 <?php else: ?>
-    <?php $liste = ${$bolum}; $kayit = $liste[$duzenle] ?? [] ?>
+    <?php $liste = ${$bolum}; $kayit = $liste[$duzenle] ?? [];
+        if ($eski !== []) {
+            $kayit = $eski + $kayit;
+            $kayit['guzergah_id'] = (int) ($eski['guzergah'] ?? 0);
+            $kayit['otobus_id'] = (int) ($eski['otobus'] ?? 0);
+        } ?>
     <div class="yonetim-yerlesim">
         <section class="kart">
             <div class="bolum-baslik"><h2><?= $duzenle ? 'Kaydı düzenle' : 'Yeni kayıt' ?></h2>
@@ -45,12 +50,12 @@
                     $durakSatirlari = array_map(
                         fn (array $durak): string => $durak['sehir'] . ' | ' . $durak['dakika'] . ' | ' .
                             intdiv($durak['ucret'], 100) . ',' . str_pad((string) ($durak['ucret'] % 100), 2, '0', STR_PAD_LEFT),
-                        $kayit['duraklar'] ?? []
+                        is_array($kayit['duraklar'] ?? null) ? $kayit['duraklar'] : []
                     );
                     ?>
                     <label>Güzergâh adı<input name="ad" value="<?= e($kayit['ad'] ?? '') ?>" required maxlength="100"></label>
                     <label>Duraklar
-                        <textarea name="duraklar" rows="6" maxlength="3000" aria-describedby="durak-bicim" required><?= e(implode("\n", $durakSatirlari)) ?></textarea>
+                        <textarea name="duraklar" rows="6" maxlength="3000" aria-describedby="durak-bicim" required><?= e($eski['duraklar'] ?? implode("\n", $durakSatirlari)) ?></textarea>
                     </label>
                     <small id="durak-bicim">Her satıra şehir, ilk duraktan itibaren dakika ve toplam ücret (TL) yazın.<br>Örnek<br>İstanbul | 0 | 0<br>Bolu | 220 | 550<br>Ankara | 360 | 820</small>
                 <?php elseif ($bolum === 'otobusler'): ?>
@@ -74,7 +79,7 @@
                             <option value="<?= e($arac['id']) ?>" <?= ($kayit['otobus_id'] ?? null) === $arac['id'] ? 'selected' : '' ?>><?= e($arac['plaka']) ?> · <?= e($arac['duzen']) ?></option>
                         <?php endforeach ?>
                     </select></label>
-                    <label>Kalkış tarihi ve saati<input name="kalkis" type="datetime-local" value="<?= isset($kayit['kalkis']) ? e(date('Y-m-d\TH:i', $kayit['kalkis'])) : '' ?>" required></label>
+                    <label>Kalkış tarihi ve saati<input name="kalkis" type="datetime-local" value="<?= isset($eski['kalkis']) ? e($eski['kalkis']) : (isset($kayit['kalkis']) ? e(date('Y-m-d\TH:i', $kayit['kalkis'])) : '') ?>" required></label>
                 <?php endif ?>
                 <button class="dugme">Kaydet</button>
             </form>
@@ -93,7 +98,14 @@
                             <td><?= e($guzergahlar[$satir['guzergah_id']]['ad']) ?></td>
                             <td><?= e(date('d.m.Y H:i', $satir['kalkis'])) ?> · <?= e($otobusler[$satir['otobus_id']]['plaka']) ?></td>
                         <?php endif ?>
-                        <td><a href="<?= url('yonetim', ['bolum' => $bolum, 'id' => $satir['id']]) ?>">Düzenle</a></td>
+                        <td><a href="<?= url('yonetim', ['bolum' => $bolum, 'id' => $satir['id']]) ?>">Düzenle</a>
+                            <form method="post" action="<?= url('yonetim-sil') ?>">
+                                <?php csrfAlani() ?>
+                                <input type="hidden" name="bolum" value="<?= e($bolum) ?>">
+                                <input type="hidden" name="id" value="<?= e($satir['id']) ?>">
+                                <button class="dugme" type="submit">Sil</button>
+                            </form>
+                        </td>
                     </tr>
                 <?php endforeach ?>
                 </tbody></table>

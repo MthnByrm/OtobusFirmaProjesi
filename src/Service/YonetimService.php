@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Service;
@@ -18,6 +19,7 @@ final class YonetimService
     public function katalog(): array
     {
         return $this->islemler->oku(function (KayitDeposuInterface $depo): array {
+
             $guzergahlar = array_column($depo->tumu('guzergahlar'), null, 'id');
             $otobusler = array_column($depo->tumu('otobusler'), null, 'id');
             $seferler = array_column($depo->tumu('seferler'), null, 'id');
@@ -44,15 +46,20 @@ final class YonetimService
             }
             [$sehir, $dakika, $ucret] = $parcalar;
             $dakika = Girdi::sayi($dakika, 0, 4320);
-            if (!preg_match('/^[\p{L}][\p{L} .-]{1,39}$/u', $sehir)
-                || !preg_match('/^([0-9]{1,5})(?:[.,]([0-9]{1,2}))?$/D', $ucret, $eslesme)) {
+            if (
+                !preg_match('/^[\p{L}][\p{L} .-]{1,39}$/u', $sehir)
+                || !preg_match('/^([0-9]{1,5})(?:[.,]([0-9]{1,2}))?$/D', $ucret, $eslesme)
+            ) {
                 throw new UygulamaHatasi('Durak adı veya TL tutarı geçersiz.');
             }
             $ucretKurus = (int) $eslesme[1] * 100 + (int) str_pad($eslesme[2] ?? '', 2, '0');
-            if (in_array($sehir, array_column($duraklar, 'sehir'), true)
+            if (
+                in_array($sehir, array_column($duraklar, 'sehir'), true)
                 || $dakika <= $oncekiDakika || $ucretKurus <= $oncekiUcret
-                || ($duraklar === [] && ($dakika !== 0 || $ucretKurus !== 0))) {
-                throw new UygulamaHatasi('İlk durak 0 dakika ve 0 TL olmalı. Sonraki duraklar farklı, süre ve ücret artan sırada olmalı.');
+                || ($duraklar === [] && ($dakika !== 0 || $ucretKurus !== 0))
+            ) {
+                throw new UygulamaHatasi('İlk durak 0 dakika ve 0 TL olmalı. Sonraki duraklar '
+                    . 'farklı, süre ve ücret artan sırada olmalı.');
             }
             $duraklar[] = ['sehir' => $sehir, 'dakika' => $dakika, 'ucret' => $ucretKurus];
             $oncekiDakika = $dakika;
@@ -62,6 +69,7 @@ final class YonetimService
             throw new UygulamaHatasi('Bir güzergâhta 2–15 durak olmalıdır.');
         }
         $this->islemler->calistir(function (KayitDeposuInterface $depo) use ($id, $ad, $duraklar): void {
+
             $kayit = ['ad' => $ad, 'duraklar' => $duraklar];
             if ($id === 0) {
                 $depo->ekle('guzergahlar', $kayit);
@@ -72,8 +80,8 @@ final class YonetimService
                 $seferler = $depo->tumu('seferler');
                 foreach ($seferler as $sefer) {
                     if ($sefer['guzergah_id'] === $id) {
-                        $this->seferDegisebilir($depo, $sefer);
-                        $this->otobusMusait($depo, $sefer, $duraklar);
+                            $this->seferDegisebilir($depo, $sefer);
+                            $this->otobusMusait($depo, $sefer, $duraklar);
                     }
                 }
             }
@@ -84,11 +92,14 @@ final class YonetimService
     public function otobus(int $id, string $plaka, string $duzen, int $sira): void
     {
         $plaka = strtoupper($plaka);
-        if (!preg_match('/^[0-9]{2} [A-Z]{1,3} [0-9]{2,4}$/D', $plaka)
-            || !in_array($duzen, ['2+1', '2+2'], true) || $sira < 1 || $sira > 20) {
+        if (
+            !preg_match('/^[0-9]{2} [A-Z]{1,3} [0-9]{2,4}$/D', $plaka)
+            || !in_array($duzen, ['2+1', '2+2'], true) || $sira < 1 || $sira > 20
+        ) {
             throw new UygulamaHatasi('Geçerli plaka, koltuk düzeni ve 1–20 arası sıra sayısı girin.');
         }
         $this->islemler->calistir(function (KayitDeposuInterface $depo) use ($id, $plaka, $duzen, $sira): void {
+
             foreach ($depo->tumu('otobusler') as $otobus) {
                 if ($otobus['id'] !== $id && $otobus['plaka'] === $plaka) {
                     throw new UygulamaHatasi('Bu plaka sistemde zaten var.', 409);
@@ -103,7 +114,7 @@ final class YonetimService
             if ($mevcut['duzen'] !== $duzen || $mevcut['sira'] !== $sira) {
                 foreach ($depo->tumu('seferler') as $sefer) {
                     if ($sefer['otobus_id'] === $id) {
-                        $this->seferDegisebilir($depo, $sefer);
+                            $this->seferDegisebilir($depo, $sefer);
                     }
                 }
             }
@@ -118,16 +129,45 @@ final class YonetimService
             throw new UygulamaHatasi('Sefer kalkışı gelecek bir tarih ve saatte olmalıdır.');
         }
         $this->islemler->calistir(function (KayitDeposuInterface $depo) use ($id, $guzergah, $otobus, $kalkis): void {
+
             $rota = $this->kayit($depo, 'guzergahlar', $guzergah);
             $this->kayit($depo, 'otobusler', $otobus);
             $kayit = ['id' => $id, 'guzergah_id' => $guzergah, 'otobus_id' => $otobus, 'kalkis' => $kalkis];
             $this->otobusMusait($depo, $kayit, $rota['duraklar']);
+            unset($kayit['id']);
             if ($id === 0) {
                 $depo->ekle('seferler', $kayit);
                 return;
             }
             $this->seferDegisebilir($depo, $this->kayit($depo, 'seferler', $id));
             $depo->guncelle('seferler', $id, $kayit);
+        });
+    }
+
+    public function sil(string $tablo, int $id): void
+    {
+        if (!in_array($tablo, ['guzergahlar', 'otobusler', 'seferler'], true)) {
+            throw new UygulamaHatasi('Geçersiz kayıt türü.');
+        }
+        $this->islemler->calistir(function (KayitDeposuInterface $depo) use ($tablo, $id): void {
+
+            $kayit = $this->kayit($depo, $tablo, $id);
+            if ($tablo === 'seferler') {
+                $this->seferDegisebilir($depo, $kayit);
+                foreach ($depo->tumu('kilitler') as $kilit) {
+                    if ($kilit['sefer_id'] === $id) {
+                            $depo->sil('kilitler', $kilit['id']);
+                    }
+                }
+            } else {
+                $alan = $tablo === 'guzergahlar' ? 'guzergah_id' : 'otobus_id';
+                foreach ($depo->tumu('seferler') as $sefer) {
+                    if ($sefer[$alan] === $id) {
+                            throw new UygulamaHatasi('Seferlerde kullanılan kayıt silinemez.', 409);
+                    }
+                }
+            }
+            $depo->sil($tablo, $id);
         });
     }
 
@@ -144,12 +184,14 @@ final class YonetimService
         }
         foreach ($depo->tumu('biletler') as $bilet) {
             if ($bilet['sefer_id'] === $sefer['id']) {
-                throw new UygulamaHatasi('Bilet kaydı bulunan seferin tarih, rota veya koltuk düzeni değiştirilemez.', 409);
+                throw new UygulamaHatasi('Bilet kaydı bulunan seferin tarih, rota veya koltuk '
+                    . 'düzeni değiştirilemez.', 409);
             }
         }
         foreach ($depo->tumu('kilitler') as $kilit) {
             if ($kilit['sefer_id'] === $sefer['id'] && $kilit['bitis'] > $simdi) {
-                throw new UygulamaHatasi('Bu seferde koltuk seçimi yapılıyor. Kilit süresi bitince tekrar deneyin.', 409);
+                throw new UygulamaHatasi('Bu seferde koltuk seçimi yapılıyor. Kilit süresi bitince '
+                    . 'tekrar deneyin.', 409);
             }
         }
     }

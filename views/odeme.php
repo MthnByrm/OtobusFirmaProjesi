@@ -13,8 +13,8 @@
         <?php foreach ($secimler as $secim): ?>
             <fieldset class="kart form-dikey yolcu">
                 <legend class="rozet">Koltuk <?= e($secim['koltuk']) ?> · <?= $secim['cinsiyet'] === 'K' ? 'Kadın' : 'Erkek' ?></legend>
-                <label>Yolcu ad soyad<input name="yolcular[<?= e($secim['koltuk']) ?>][ad]" minlength="3" maxlength="100" required></label>
-                <label>Demo T.C. kimlik numarası<input name="yolcular[<?= e($secim['koltuk']) ?>][tc]" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" autocomplete="off" required></label>
+                <label>Yolcu ad soyad<input name="yolcular[<?= e($secim['koltuk']) ?>][ad]" value="<?= e($eski['yolcular'][$secim['koltuk']]['ad'] ?? '') ?>" minlength="3" maxlength="100" required></label>
+                <label>Demo T.C. kimlik numarası<input name="yolcular[<?= e($secim['koltuk']) ?>][tc]" value="<?= e($eski['yolcular'][$secim['koltuk']]['tc'] ?? '') ?>" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" autocomplete="off" required></label>
             </fieldset>
         <?php endforeach ?>
     </div>

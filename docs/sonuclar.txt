@@ -1,0 +1,70 @@
+Kurulum tamamlandi. 9 tablo ve ornek veriler hazir.
+Mevcut veriler korundu. Tekrar seed uygulanmadi.
+PHPUnit 11.5.57 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.12
+Configuration: phpunit.xml
+
+......................................                            38 / 38 (100%)
+
+Time: 00:02.302, Memory: 10.00 MB
+
+OK (38 tests, 69 assertions)
+Kurulum tamamlandi. 9 tablo ve ornek veriler hazir.
+OK Temiz kurulum
+OK biletler = 12
+OK duraklar = 39
+OK guzergahlar = 10
+OK kilitler = 2
+OK kullanicilar = 3
+OK otobusler = 10
+OK seferler = 90
+OK siparisler = 12
+OK yolcular = 12
+OK Durak ve kurus duzenleme
+OK Otobus duzenleme
+OK Sefer ekle ve degistir
+OK Sefer sil
+OK FK hatasinda iki yazim da geri alindi
+OK Iki bagimsiz SQL baglantisi hazir
+OK Koltuk 10: 409 + SATILDI
+OK 12 -> 13 bilet
+OK Net gelir +690 TL
+OK Iptal ve aktif bilet raporu
+{
+  "passed": 23,
+  "checks": [
+    "Ana sayfa 200",
+    "CSP ve no-store",
+    "Kaynak JSON HTTP ile acilamaz",
+    "Yonetici erisimi misafire kapali",
+    "Satin alma oturum gerektirir",
+    "CSRF olmadan POST reddedilir",
+    "GET ile mutasyon reddedilir",
+    "Baska bilet ID erisimi reddedilir",
+    "Bilinmeyen rota 404",
+    "Hatali giriste eposta korunur",
+    "Form geri ciziminde XSS kacisi",
+    "Yolcu girisi",
+    "Yolcu yonetim yetkisi alamaz",
+    "AJAX JSON ve kisisel veri sizintisi yok",
+    "PNR TC sorgusu ve maskeli bilet",
+    "Yonetici raporu",
+    "guzergahlar CRUD ekrani",
+    "otobusler CRUD ekrani",
+    "seferler CRUD ekrani",
+    "Yonetim hatasinda alanlar korunur",
+    "HTTP otobus ekleme",
+    "HTTP otobus silme",
+    "Biletli sefer silme HTTP 409"
+  ]
+}
+PASS: JSON olmayan cevap
+PASS: Ağ hatası
+PASS: İş kuralı hatası
+PASS: Boş JSON hata cevabı
+PASS: İptal edilen yanıt
+PHPCS OK
+
+ [OK] No errors                                                                                                        
+

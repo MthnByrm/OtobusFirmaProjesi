@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controller;
@@ -40,7 +41,9 @@ final class SatinAlmaController
             ]));
         } catch (UygulamaHatasi $hata) {
             Oturum::mesaj($hata->getMessage());
-            Yanit::yonlendir($hata->getCode() === 409 ? 'koltuklar' : 'odeme', $etapIstegi);
+            $GLOBALS['eski_form'] = $girdi;
+            http_response_code($hata->getCode());
+            $this->form($girdi);
             return;
         }
         Oturum::mesaj('Demo ödeme onaylandı. Biletleriniz hazır.');

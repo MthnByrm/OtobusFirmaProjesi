@@ -136,6 +136,12 @@ th { background: #eef5f1; }
     .metrikler { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
+    .tablo-sarma { overflow: visible; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tbody tr { border: 1px solid var(--sinir); border-radius: 9px; margin-block: 12px; padding: 8px; }
+    td { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; overflow-wrap: anywhere; }
+    td::before { content: attr(data-label); font-weight: 750; }
     .ust-ic { align-items: flex-start; flex-direction: column; padding-block: 12px; gap: 8px; }
     .ana { padding-top: 17px; }
     .cerceve { width: calc(100% - 24px); }
